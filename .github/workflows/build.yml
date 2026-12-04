@@ -24,7 +24,11 @@ jobs:
           sed -i 's|^icon.filename = .*|icon.filename = %(source.dir)s/Gemini_Generated_Image_1.png|' buildozer.spec
           sed -i 's|^android.archs = .*|android.archs = arm64-v8a|' buildozer.spec
       - name: Build APK
-        run: buildozer -v android debug
+        shell: bash
+        run: buildozer -v android debug 2>&1 | tee build.log
+      - name: Mostrar errores
+        if: failure()
+        run: grep -n -i -B2 -A8 -E "traceback|error:|fatal|not found|failed" build.log | head -120 || true
       - uses: actions/upload-artifact@v4
         with:
           name: package
